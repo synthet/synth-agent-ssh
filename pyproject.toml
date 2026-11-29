@@ -15,3 +15,5 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+# Copied verbatim from synth-agent-framework; scripts/check_vendor.py keeps it byte-identical.
+extend-exclude = ["src/synth_agent_ssh/vendor/cross_pc_ssh.py"]

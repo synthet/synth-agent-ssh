@@ -26,7 +26,11 @@ jobs:
 
       - name: Lint
         # Project code only; the seeded agent scaffolding is linted by the framework.
-        run: ruff check src tests
+        run: ruff check src tests scripts/check_vendor.py
+
+      - name: Vendored helper
+        # The copy must match its recorded hash and the file at the pinned framework commit.
+        run: python scripts/check_vendor.py --upstream
 
       - name: Test
         run: python -m pytest
