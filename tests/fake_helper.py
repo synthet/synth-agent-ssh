@@ -21,6 +21,9 @@ if mode == "unicode":
 if mode == "hang":
     # Start a grandchild that keeps touching a file, like ssh would keep running, then hang.
     beat = Path(os.environ["FAKE_HELPER_BEAT"])
-    code = "import pathlib,time\np=pathlib.Path(%r)\nwhile True:\n p.write_text(str(time.time()))\n time.sleep(0.1)\n" % str(beat)
+    code = (
+        f"import pathlib,time\np=pathlib.Path({str(beat)!r})\n"
+        "while True:\n p.write_text(str(time.time()))\n time.sleep(0.1)\n"
+    )
     subprocess.Popen([sys.executable, "-c", code])
     time.sleep(600)

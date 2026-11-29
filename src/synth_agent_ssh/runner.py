@@ -18,7 +18,7 @@ import sys
 import threading
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import IO
 
@@ -114,7 +114,7 @@ def run(
             stderr_bytes=err.total,
         )
         audit.write(json.dumps({
-            "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "time": datetime.now(UTC).isoformat(timespec="seconds"),
             "tool": tool,
             "peer": peer,
             "checkout": str(checkout),
