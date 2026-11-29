@@ -2,6 +2,19 @@
 
 MCP server for repo-scoped work on a paired PC over SSH, built on the cross-pc-ssh helper
 
+Agents get seven read-only tools (`ssh_whoami`, `ssh_locate`, `ssh_status`, `ssh_ls`, `ssh_cat`,
+`ssh_git`, `ssh_agent`) for this repository's checkout on a paired Windows PC. Peers and local checkouts
+must be listed in the owner's config, every call is audited, and nothing can change files on the peer.
+
+```powershell
+uv tool install git+https://github.com/synthet/synth-agent-ssh
+claude mcp add --scope user synth-agent-ssh -- <path to synth-agent-ssh>
+```
+
+Then write `~/.config/cross-pc-ssh.json` with `peers` and `local_roots`. [docs/setup.md](docs/setup.md)
+covers the config, every harness, permissions and limits; [docs/specs/mcp-service](docs/specs/mcp-service/spec.md)
+is the spec.
+
 Seeded from **synthet-code-framework**. Agent scaffolding lives in `.claude/`, `.cursor/`,
 `.agents/`, `.codex/`, `.agent/`, and `.agent-memory/`. Start with [`CLAUDE.md`](CLAUDE.md)
 and [`AGENTS.md`](AGENTS.md); Codex setup is documented in [`.codex/README.md`](.codex/README.md).

@@ -1,3 +1,13 @@
+---
+type: Reference
+title: synth-agent-ssh MCP service tasks
+description: "One-PR tasks T-1 to T-6 for the read-only v1 MCP service, with dependencies and done-when criteria."
+resource: specs/mcp-service/tasks.md
+tags: [docs, spec, mcp, ssh]
+timestamp: 2026-11-29T00:00:00Z
+okf_version: 0.1
+---
+
 # Tasks: synth-agent-ssh MCP service (read-only v1)
 
 Spec: [spec.md](spec.md). One PR per task. Never merge your own PR.

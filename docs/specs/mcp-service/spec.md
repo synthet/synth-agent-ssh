@@ -1,3 +1,13 @@
+---
+type: Reference
+title: synth-agent-ssh MCP service spec
+description: "Read-only v1 spec for the MCP server over the cross-pc-ssh helper: scope, acceptance criteria and owner decisions."
+resource: specs/mcp-service/spec.md
+tags: [docs, spec, mcp, ssh]
+timestamp: 2026-11-29T00:00:00Z
+okf_version: 0.1
+---
+
 # Spec: synth-agent-ssh MCP service (read-only v1)
 
 Status: Draft, for owner review. Decisions so far:
