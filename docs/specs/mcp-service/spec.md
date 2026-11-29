@@ -68,7 +68,7 @@ in v1.
 
 ## Decisions (owner, 2026-11-27)
 
-- **Config:** reuse the helper's `~/.config/cross-pc-ssh.json` (override `CROSS_PC_SSH_CONFIG`), adding a `local_roots` list of folders the server may use as local checkouts. Its `peers` keys are the allowlist for AC-3. One file, so the helper and the server can't disagree about peers.
+- **Config:** reuse the helper's `~/.config/cross-pc-ssh.json`, adding a `local_roots` list of folders the server may use as local checkouts. Its `peers` keys are the allowlist for AC-3. One file, so the helper and the server can't disagree about peers. There is no override variable: the vendored helper always reads that path, so an override in the server alone would let the two read different files (found in T-2).
 - **License:** MIT (`LICENSE` at the repo root).
 - **`ssh_agent` permission:** allowed like the other read-only tools, with no extra prompt by default. The setup docs (T-5) still say it runs a model on the peer and uses the peer's quota, so an owner who wants a prompt can add an `ask` rule.
 
