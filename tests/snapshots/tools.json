@@ -1,0 +1,92 @@
+{
+  "ssh_agent": {
+    "params": {
+      "checkout": "string",
+      "harness": "enum[\"claude\", \"codex\"]",
+      "peer": [
+        "null",
+        "string"
+      ],
+      "prompt": "string"
+    },
+    "required": [
+      "checkout",
+      "prompt"
+    ]
+  },
+  "ssh_cat": {
+    "params": {
+      "checkout": "string",
+      "max_bytes": "integer",
+      "peer": [
+        "null",
+        "string"
+      ],
+      "rel": "string"
+    },
+    "required": [
+      "checkout",
+      "rel"
+    ]
+  },
+  "ssh_git": {
+    "params": {
+      "args": "array<string>",
+      "checkout": "string",
+      "peer": [
+        "null",
+        "string"
+      ]
+    },
+    "required": [
+      "args",
+      "checkout"
+    ]
+  },
+  "ssh_locate": {
+    "params": {
+      "checkout": "string",
+      "peer": [
+        "null",
+        "string"
+      ],
+      "rescan": "boolean"
+    },
+    "required": [
+      "checkout"
+    ]
+  },
+  "ssh_ls": {
+    "params": {
+      "checkout": "string",
+      "peer": [
+        "null",
+        "string"
+      ],
+      "rel": "string"
+    },
+    "required": [
+      "checkout"
+    ]
+  },
+  "ssh_status": {
+    "params": {
+      "checkout": "string",
+      "peer": [
+        "null",
+        "string"
+      ]
+    },
+    "required": [
+      "checkout"
+    ]
+  },
+  "ssh_whoami": {
+    "params": {
+      "checkout": "string"
+    },
+    "required": [
+      "checkout"
+    ]
+  }
+}

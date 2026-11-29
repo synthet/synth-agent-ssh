@@ -50,11 +50,18 @@ class Result:
 
 
 def check_args(verb: str, args: list[str]) -> None:
+    """Refuse an unknown verb, and any argument before a bare -- that names a forbidden option.
+
+    The helper parses everything after a bare -- as data (a git argument, a file name), never as its own
+    option, so the server puts caller-supplied values there and `git log --all` is allowed.
+    """
     if verb not in VERBS:
         raise RunnerError(f"unknown helper verb {verb!r}")
+    if not all(isinstance(arg, str) for arg in args):
+        raise RunnerError("helper arguments must be strings")
     for arg in args:
-        if not isinstance(arg, str):
-            raise RunnerError("helper arguments must be strings")
+        if arg == "--":
+            break
         name = arg.split("=", 1)[0]
         if len(name) > 2 and any(option.startswith(name) for option in FORBIDDEN):
             raise RunnerError(f"argument {arg!r} is a helper option tool calls can't use")
@@ -65,7 +72,7 @@ def run(
     args: list[str],
     *,
     tool: str,
-    peer: str,
+    peer: str | None,
     checkout: Path,
     timeout: float | None = None,
     limit: int = DEFAULT_LIMIT,
@@ -76,7 +83,8 @@ def run(
     check_args(verb, args)
     if timeout is None:
         timeout = AGENT_TIMEOUT if verb == "agent" else DEFAULT_TIMEOUT
-    argv = [sys.executable, str(helper), "--peer", peer, "--repo", str(checkout), verb, *args]
+    argv = [sys.executable, str(helper), *(["--peer", peer] if peer else []), "--repo", str(checkout),
+            verb, *args]
     try:
         audit_path.parent.mkdir(parents=True, exist_ok=True)
         audit = audit_path.open("a", encoding="utf-8")  # opened first: no audit log, no call
@@ -113,19 +121,30 @@ def run(
             stdout_bytes=out.total,
             stderr_bytes=err.total,
         )
-        audit.write(json.dumps({
-            "time": datetime.now(UTC).isoformat(timespec="seconds"),
-            "tool": tool,
-            "peer": peer,
-            "checkout": str(checkout),
-            "exit_code": exit_code,
-            "timed_out": timed_out,
-            "stdout_bytes": out.total,
-            "stderr_bytes": err.total,
-            "truncated": result.truncated,
-            "ms": round((time.monotonic() - started) * 1000),
-        }) + "\n")
+        audit.write(_audit_line(
+            tool=tool, peer=peer, checkout=str(checkout), exit_code=exit_code, timed_out=timed_out,
+            stdout_bytes=out.total, stderr_bytes=err.total, truncated=result.truncated,
+            ms=round((time.monotonic() - started) * 1000), refusal=None,
+        ))
     return result
+
+
+def audit_refusal(*, tool: str, peer: str | None, checkout: str, refusal: str,
+                  audit_path: Path = AUDIT_PATH) -> None:
+    """Record a call that was refused before the helper ran; same fields, no exit code."""
+    try:
+        audit_path.parent.mkdir(parents=True, exist_ok=True)
+        with audit_path.open("a", encoding="utf-8") as audit:
+            audit.write(_audit_line(
+                tool=tool, peer=peer, checkout=checkout, exit_code=None, timed_out=False,
+                stdout_bytes=0, stderr_bytes=0, truncated=False, ms=0, refusal=refusal,
+            ))
+    except OSError:
+        pass  # the call is refused either way
+
+
+def _audit_line(**fields: object) -> str:
+    return json.dumps({"time": datetime.now(UTC).isoformat(timespec="seconds"), **fields}) + "\n"
 
 
 class _Capped:

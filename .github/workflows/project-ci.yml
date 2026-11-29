@@ -22,7 +22,8 @@ jobs:
           python-version: "3.11"
 
       - name: Build
-        run: pip install -e . ruff pytest
+        # ruff is pinned so CI and local runs lint the same rules; bump it on purpose.
+        run: pip install -e . ruff==0.17.6 pytest
 
       - name: Lint
         # Project code only; the seeded agent scaffolding is linted by the framework.

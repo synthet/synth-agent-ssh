@@ -106,7 +106,8 @@ def test_audit_line_per_call_without_arguments(call) -> None:
     assert len(lines) == 2
     first = lines[0]
     assert set(first) == {"time", "tool", "peer", "checkout", "exit_code", "timed_out",
-                          "stdout_bytes", "stderr_bytes", "truncated", "ms"}
+                          "stdout_bytes", "stderr_bytes", "truncated", "ms", "refusal"}
+    assert first["refusal"] is None
     assert first["tool"] == "ssh_cat" and first["peer"] == "peer-a" and first["exit_code"] == 0
     assert "secret-notes" not in call.audit.read_text(encoding="utf-8")
     assert lines[1]["truncated"] is True and lines[1]["stdout_bytes"] == 1_000_000
@@ -125,6 +126,28 @@ def test_forbidden_helper_options_are_refused_before_running(call, monkeypatch: 
 
 def test_ordinary_options_pass(call) -> None:
     assert call(verb="git", args=["log", "--pretty=oneline", "-p", "--"]).exit_code == 0
+
+
+def test_values_after_double_dash_are_data(call) -> None:
+    # The server puts caller values after --, so git's own --all is fine there.
+    assert call(verb="git", args=["--", "log", "--all", "--allow-edits"]).exit_code == 0
+    with pytest.raises(runner.RunnerError):
+        call(verb="git", args=["--all", "--", "log"])
+
+
+def test_no_peer_omits_the_option(call, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FAKE_HELPER_MODE", "echo")
+    result = runner.run("whoami", [], tool="ssh_whoami", peer=None, checkout=call.checkout,
+                        audit_path=call.audit, helper=FAKE, timeout=30)
+    assert "--peer" not in json.loads(result.stdout)["argv"]
+    assert audit_lines(call.audit)[0]["peer"] is None
+
+
+def test_refusal_is_audited(call) -> None:
+    runner.audit_refusal(tool="ssh_cat", peer="peer-z", checkout="/x", refusal="refused",
+                         audit_path=call.audit)
+    (line,) = audit_lines(call.audit)
+    assert line["refusal"] == "refused" and line["exit_code"] is None and line["peer"] == "peer-z"
 
 
 def test_unknown_verb_is_refused(call, monkeypatch: pytest.MonkeyPatch) -> None:
