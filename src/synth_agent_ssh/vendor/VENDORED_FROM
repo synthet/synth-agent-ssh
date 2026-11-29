@@ -1,0 +1,7 @@
+{
+  "repository": "synthet/synth-agent-framework",
+  "commit": "7a01bbed4543eb1992a9d13dbe3a02f9283fb8c1",
+  "path": ".claude/skills/cross-pc-ssh/scripts/cross_pc_ssh.py",
+  "file": "cross_pc_ssh.py",
+  "sha256": "77be80c32a5d4073bde841dc9bc0912f765db787610d157533b402a8d47b2157"
+}
