@@ -1,3 +1,5 @@
+<img src="assets/icon-256.png" width="96" height="96" alt="Synth Agent SSH icon">
+
 # Synth Agent SSH
 
 MCP server for repo-scoped work on a paired PC over SSH, built on the cross-pc-ssh helper.
