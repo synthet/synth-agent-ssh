@@ -10,7 +10,7 @@ okf_version: 0.1
 
 # Setting up synth-agent-ssh
 
-synth-agent-ssh is an MCP stdio server. It lets an agent read this repository's checkout on a paired Windows
+synth-agent-ssh is an MCP server. It speaks stdio, or HTTP behind a local gateway. It lets an agent read this repository's checkout on a paired Windows
 PC over SSH: its status, folders, files and git history, or ask a read-only agent there. It wraps the
 cross-pc-ssh helper, which finds the peer's checkout by repository identity, so drive letters and folder
 names can differ between PCs.
@@ -103,6 +103,25 @@ The server doesn't depend on its working directory: every tool takes the local c
 so `agy`'s missing `cwd` option doesn't matter. Check the registration with the harness's own
 `mcp list`, then call `ssh_whoami` with a checkout path. It doesn't contact a peer, so it shows whether
 the config and `local_roots` are right before SSH is involved.
+
+### Shared mode
+
+A local MCP gateway can start one copy for all sessions of one user, from `mcp-gateway.json`. Run `uv sync` in the
+checkout first: the manifest starts the `python.exe` of its `.venv`.
+
+| Variable | Meaning |
+|---|---|
+| `SYNTH_AGENT_SSH_MCP_TRANSPORT` | `http` turns the mode on; `stdio` is the default |
+| `SYNTH_AGENT_SSH_MCP_HOST` | `127.0.0.1`, the only address allowed |
+| `SYNTH_AGENT_SSH_MCP_PORT` | The port |
+| `SYNTH_AGENT_SSH_MCP_TOKEN` | The bearer. The server doesn't start without it and doesn't pass it on |
+
+- **`PROGRAMDATA` has to reach the server.** Without it the ssh of Windows ends with exit code 255 and no message.
+- **Long calls stay alive.** The server reports progress every 20 seconds. Claude Code gives up on a call over HTTP after
+  5 minutes without an answer or progress, and `ssh_agent` may take 30.
+- **Calls wait for each other.** All tools but `ssh_agent` run one at a time, because the helper writes its location
+  cache through one fixed temp file. In shared mode that counts for all sessions together: a peer that is off holds up
+  the others for about 10 seconds per call, and a call that hangs for up to 2 minutes.
 
 ## 5. Permissions
 

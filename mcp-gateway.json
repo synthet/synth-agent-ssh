@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "key": "synth-agent-ssh",
+  "mode": "shared",
+  "start": [
+    "{folder}/.venv/Scripts/python.exe",
+    "-m",
+    "synth_agent_ssh"
+  ],
+  "versionArgs": [
+    "-m",
+    "synth_agent_ssh",
+    "--version"
+  ],
+  "envPrefix": "SYNTH_AGENT_SSH_MCP",
+  "path": "/mcp",
+  "envPass": [
+    "PROGRAMDATA",
+    "CROSS_PC_SSH_CACHE"
+  ]
+}
