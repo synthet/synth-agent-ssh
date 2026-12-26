@@ -41,7 +41,7 @@ in v1.
   permission rule, and live-tested first.
 - Raw remote commands, SSH key or sshd setup, non-Windows peers.
 - A second implementation of the helper's guard, quoting or path checks.
-- Network listeners: stdio only, no port.
+- Access from another machine or another user. The HTTP mode (AC-10) listens on 127.0.0.1 only.
 
 ## User stories
 
@@ -69,6 +69,10 @@ in v1.
   shall fail when its hash differs from that commit's file.
 - **AC-9** The tracked files shall contain no host names, IPs, user names or machine paths. The config
   (`~/.config/cross-pc-ssh.json`, shared with the helper) and the audit log live in the user's profile, outside the repo.
+- **AC-10** Where `SYNTH_AGENT_SSH_MCP_TRANSPORT=http` is set, the server shall serve the same tools over MCP HTTP on
+  127.0.0.1 to all clients of one user. It shall not start without a bearer, shall refuse a request without that bearer,
+  with another `Host` or with an `Origin` header, shall keep nothing between two calls, and shall not pass the bearer to
+  the helper.
 
 ## Assumptions and dependencies
 
@@ -79,6 +83,7 @@ in v1.
 ## Decisions (owner, 2026-11-27)
 
 - **Config:** reuse the helper's `~/.config/cross-pc-ssh.json`, adding a `local_roots` list of folders the server may use as local checkouts. Its `peers` keys are the allowlist for AC-3. One file, so the helper and the server can't disagree about peers. There is no override variable: the vendored helper always reads that path, so an override in the server alone would let the two read different files (found in T-2).
+- **Shared mode (owner, 2026-12-25):** sessions may share one process through a local MCP gateway (AC-10). This replaces the earlier non-goal "stdio only, no port". stdio stays the default.
 - **License:** MIT (`LICENSE` at the repo root).
 - **`ssh_agent` permission:** allowed like the other read-only tools, with no extra prompt by default. The setup docs (T-5) still say it runs a model on the peer and uses the peer's quota, so an owner who wants a prompt can add an `ask` rule.
 

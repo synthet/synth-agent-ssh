@@ -42,6 +42,11 @@ between PCs.
 [docs/setup.md](docs/setup.md) covers every config key, the other harnesses, permissions and limits;
 [docs/specs/mcp-service](docs/specs/mcp-service/spec.md) is the spec.
 
+## One process for all sessions
+
+A local MCP gateway can run one copy for all clients of one user. [`mcp-gateway.json`](mcp-gateway.json) describes the
+start, and [docs/setup.md](docs/setup.md#shared-mode) the variables. Without them the server speaks stdio as before.
+
 ## Tools
 
 | Tool | What it does |
@@ -68,12 +73,18 @@ python -m pytest
 
 CI runs the same checks on Python 3.11.
 
-## Vendored helper
-
-`src/synth_agent_ssh/vendor/cross_pc_ssh.py` is the cross-pc-ssh helper from
-[synth-agent-framework](https://github.com/synthet/synth-agent-framework), copied without changes.
-`VENDORED_FROM` next to it records the commit, the path and the SHA-256. Don't edit the copy: to update it,
-copy the file from a newer framework commit, update `VENDORED_FROM`, then run
+## Vendored helper
+
+
+
+`src/synth_agent_ssh/vendor/cross_pc_ssh.py` is the cross-pc-ssh helper from
+
+[synth-agent-framework](https://github.com/synthet/synth-agent-framework), copied without changes.
+
+`VENDORED_FROM` next to it records the commit, the path and the SHA-256. Don't edit the copy: to update it,
+
+copy the file from a newer framework commit, update `VENDORED_FROM`, then run
+
 `python scripts/check_vendor.py --upstream`. CI runs the same check.
 
 ## Agent scaffolding

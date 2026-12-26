@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -184,6 +185,26 @@ async def test_runner_refusal_is_returned(env) -> None:
     async with Client(make(env, run)) as client:
         result = payload(await client.call_tool("ssh_status", {"checkout": str(env["checkout"])}))
     assert result["ok"] is False and result["error"]["code"] == "runner_error"
+
+
+async def test_a_long_call_reports_progress(env, monkeypatch) -> None:
+    monkeypatch.setattr(server, "PROGRESS_EVERY", 0.05)
+
+    class SlowRun(FakeRun):
+        def __call__(self, verb: str, args: list[str], **kwargs: Any) -> runner.Result:
+            time.sleep(0.5)
+            return super().__call__(verb, args, **kwargs)
+
+    seen: list[float] = []
+
+    async def note(progress: float, total: float | None, message: str | None) -> None:
+        seen.append(progress)
+
+    async with Client(make(env, SlowRun())) as client:
+        arguments = {"checkout": str(env["checkout"]), "prompt": "x"}
+        result = payload(await client.call_tool("ssh_agent", arguments, progress_callback=note))
+    assert result["ok"] is True
+    assert len(seen) >= 2 and seen == sorted(seen)
 
 
 async def test_failed_and_cut_results_are_reported(env) -> None:
