@@ -1,10 +1,12 @@
 import json
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any
 
+import anyio
 import pytest
 from mcp import Client, StdioServerParameters
 
@@ -234,3 +236,24 @@ async def test_stdio_entry_point_lists_the_tools() -> None:
     async with Client(params) as client:
         tools = (await client.list_tools()).tools
     assert sorted(t.name for t in tools) == TOOLS
+
+
+async def test_calls_run_side_by_side(env) -> None:
+    # Two status calls must overlap: a peer that hangs no longer holds up the others.
+    both_in = threading.Barrier(2, timeout=5)
+
+    class MeetingRun(FakeRun):
+        def __call__(self, verb: str, args: list[str], **kwargs: Any) -> runner.Result:
+            both_in.wait()  # raises BrokenBarrierError if the calls ran one at a time
+            return super().__call__(verb, args, **kwargs)
+
+    results: list[dict[str, Any]] = []
+    async with Client(make(env, MeetingRun())) as client:
+
+        async def one() -> None:
+            results.append(payload(await client.call_tool("ssh_status", {"checkout": str(env["checkout"])})))
+
+        async with anyio.create_task_group() as group:
+            group.start_soon(one)
+            group.start_soon(one)
+    assert [r["ok"] for r in results] == [True, True]

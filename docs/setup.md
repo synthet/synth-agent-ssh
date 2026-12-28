@@ -119,9 +119,8 @@ checkout first: the manifest starts the `python.exe` of its `.venv`.
 - **`PROGRAMDATA` has to reach the server.** Without it the ssh of Windows ends with exit code 255 and no message.
 - **Long calls stay alive.** The server reports progress every 20 seconds. Claude Code gives up on a call over HTTP after
   5 minutes without an answer or progress, and `ssh_agent` may take 30.
-- **Calls wait for each other.** All tools but `ssh_agent` run one at a time, because the helper writes its location
-  cache through one fixed temp file. In shared mode that counts for all sessions together: a peer that is off holds up
-  the others for about 10 seconds per call, and a call that hangs for up to 2 minutes.
+- **Calls run side by side.** Each call runs its own helper process, which saves the location cache through a temp
+  file of its own. A peer that is off no longer holds up the other sessions' calls.
 
 ## 5. Permissions
 
@@ -175,8 +174,8 @@ optional `peer`. A result is `{ok, exit_code, stdout, stderr, truncated, timed_o
   keeps agents scoped to one repository; it doesn't protect the peer from someone holding the key.
 - **Limits.** stdout and stderr are each capped at 200 kB and marked `truncated`. Calls stop after 120 s
   (`ssh_agent`: 30 minutes), and the whole process tree, ssh included, is stopped with them.
-- **One at a time.** Calls that can search the peer run one after another, because the helper's location
-  cache is written through a single temp file. `ssh_agent` runs beside them.
+- **In parallel.** Calls run side by side, `ssh_agent` included. When two calls save the helper's location
+  cache at once, the last one wins; the cache only saves a search, so a lost entry costs one rescan.
 - **Audit log.** Every call, refused or not, appends one JSON line to
   `~/.local/state/synth-agent-ssh/audit.jsonl`: time, tool, peer, checkout, exit code, output sizes,
   `truncated`, `timed_out`, duration and refusal code. Arguments, file contents and prompts are never
