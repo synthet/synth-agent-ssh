@@ -9,7 +9,6 @@ like the others. No tool takes `--allow-edits`, `--path` or a free-form command 
 import os
 import sys
 import tempfile
-import threading
 from collections.abc import Callable
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -55,10 +54,8 @@ def create_server(
     run: Runner = runner.run,
 ) -> MCPServer:
     mcp = MCPServer("synth-agent-ssh", version=_version(), instructions=INSTRUCTIONS)
-    # The helper writes its location cache through one fixed temp file, so calls that can search the
-    # peer run one at a time, in HTTP mode those of all clients. ssh_agent runs beside them: holding the
-    # lock for half an hour would stall every other tool.
-    serial = threading.Lock()
+    # Calls run side by side, in HTTP mode those of all clients: the helper writes its location cache
+    # through a temp file of its own per process, so parallel saves no longer collide.
 
     async def call(ctx: Context, tool: str, verb: str, args: list[str], *, checkout: str,
                    peer: str | None, needs_peer: bool = True, timeout: float | None = None,
@@ -76,10 +73,7 @@ def create_server(
         def blocking() -> runner.Result:
             kwargs: dict[str, Any] = {"tool": tool, "peer": peer_name, "checkout": local,
                                       "timeout": timeout, "limit": limit, "audit_path": audit_path}
-            if verb == "agent":
-                return run(verb, args, **kwargs)
-            with serial:
-                return run(verb, args, **kwargs)
+            return run(verb, args, **kwargs)
 
         async def report() -> None:
             started = anyio.current_time()
